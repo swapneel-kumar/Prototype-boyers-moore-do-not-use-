@@ -1,13 +1,8 @@
 #include <errno.h>
 #include <fcntl.h>
-#include <limits.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <wchar.h>
 
 enum Errors {
   INVALID_KEY = -1000,
@@ -104,7 +99,7 @@ int main(int argc, char *key[]) {
   }
   while (1) {
     long buf_size =
-        file_reader(fd, buffer + size_of_key - 1, space_left - size_of_key);
+        file_reader(fd, buffer + size_of_key, space_left - size_of_key);
 
     if (buf_size < 0) {
       err_handler(buf_size);
@@ -124,7 +119,7 @@ int main(int argc, char *key[]) {
     if (exit_code == WORD_NOT_FOUND_IN_BUFFER) {
 
       err_handler(WORD_NOT_FOUND_IN_BUFFER);
-      memcpy(buffer, buffer + buf_size - size_of_key + 1, size_of_key - 1);
+      memcpy(buffer, buffer + buf_size, size_of_key - 1);
     }
     if (exit_code >= 0) {
       write(1, "The string was succesfully found\n", 33);
@@ -220,7 +215,7 @@ int horsepool(char *buffer, long buf_elements, size_t buf_size,
     }
 
     if (buffer[pattern_end] - 'a' < 0 || buffer[pattern_end] - 'a' > 25) {
-      i = i + key_length;
+      i = i + 1;
       count = 0;
       key_index = key_length - 1;
       continue;
